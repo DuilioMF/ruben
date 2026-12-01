@@ -242,6 +242,16 @@ body{min-height:100vh;background:
       </div>
     </section>
 
+    <section class="period month-period" id="ruben-tax-panel">
+      <div class="period-head"><div><small>POSICIÓN IMPOSITIVA · MES SELECCIONADO</small><h2>Impuestos a pagar</h2></div><button type="button" class="invoice-btn" id="ruben-tax-toggle" aria-expanded="false">Configurar impuestos</button></div>
+      <div id="ruben-tax-status" class="status" role="status">Esperando datos de la empresa…</div>
+      <p id="ruben-tax-sales"></p>
+      <div style="overflow:auto"><table class="detail-table"><thead><tr><th>Impuesto</th><th>Base / importe ingresado</th><th>Determinado</th><th>Saldo estimado</th></tr></thead><tbody id="ruben-tax-rows"></tbody></table></div>
+      <h3 id="ruben-tax-total">—</h3>
+      <div id="ruben-tax-config" hidden></div>
+      <small>Estimación, no declaración jurada. Configuración guardada en este navegador por usuario y empresa; créditos e importes manuales por mes. Validar con contador.</small>
+    </section>
+
     <div id="detail-modal" class="detail-modal" hidden>
       <section class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-title">
         <div class="detail-head">
@@ -413,6 +423,7 @@ body{min-height:100vh;background:
       </section>
     </div>
 
+<script src="ruben-tax.js?v=1"></script>
 <script src="product-details.js?v=020"></script>
 <script src="invoice-line-catalog.js?v=020"></script>
 <script>
@@ -1549,12 +1560,14 @@ body{min-height:100vh;background:
   async function loadDashboard(){
     if(!window.RubenAuth?.state?.authorized)return;
     const date=dateInput.value||localISO();
+    window.RubenTax?.clear();
     refresh.disabled=true;select.disabled=true;
     status.className='status';status.textContent='Leyendo día y mes desde PostgreSQL…';
     try{
       const data=await window.RubenAuth.invoke('dashboard',{date});
       const rows=Array.isArray(data.rows)?data.rows:[];
       renderCompany(data.active_company);
+      window.RubenTax?.load(data.active_company,date);
       renderPeriod('day',rows);
       renderPeriod('month',rows);
       try{
